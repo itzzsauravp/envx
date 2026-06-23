@@ -20,20 +20,25 @@ enum Actions {
     Cpy,
     Seal,
     Open,
+    Show { var: String },
 }
+
+const TEST_ENV_FILE: &'static str = "./.env";
 
 fn main() -> io::Result<()> {
     let cli = Cli::parse();
+    let mut content = utils::common::collect_env(TEST_ENV_FILE)?;
 
     match cli.command {
         Actions::Cpy => println!("Copying secrets..."),
         Actions::Seal => {
-            let mut content = utils::common::collect_env("./.env")?;
-            utils::common::redact_env(&mut content, "./.env")?;
+            utils::common::redact_env(&mut content, TEST_ENV_FILE)?;
         }
         Actions::Open => {
-            let mut content = utils::common::collect_env("./.env")?;
-            utils::common::unredact_env(&mut content, "./.env")?;
+            utils::common::unredact_env(&mut content, TEST_ENV_FILE)?;
+        }
+        Actions::Show { var } => {
+            utils::common::show_env(content, var, TEST_ENV_FILE);
         }
     }
 

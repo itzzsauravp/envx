@@ -75,3 +75,25 @@ pub fn unredact_env<'a>(collect: &'a mut HashMap<String, String>, path: &str) ->
 
     Ok(())
 }
+
+pub fn show_env(content: HashMap<String, String>, var: String, path: &str) {
+    match content.get(&var) {
+        Some(val) => {
+            if !helpers::index::is_file_redacted(path) {
+                println!("{var}={val}");
+                return;
+            }
+
+            match adapters::crypto::decrypt(val.to_string()) {
+                Err(_) => {}
+                Ok(plain_text) => {
+                    println!("{var}={plain_text}")
+                }
+            }
+        }
+        None => {
+            println!("Error: env var {var} not found");
+            std::process::exit(1)
+        }
+    }
+}
