@@ -1,9 +1,9 @@
 mod adapters;
+mod error;
 mod helpers;
 mod utils;
 
 use clap::{Parser, Subcommand};
-use std::io;
 
 #[derive(Parser, Debug)]
 #[command(name = "envx", version, about = "Protect your local secrets")]
@@ -25,7 +25,7 @@ enum Actions {
 
 const TEST_ENV_FILE: &'static str = "./.env";
 
-fn main() -> io::Result<()> {
+fn main() -> Result<(), error::index::EnvxError> {
     let cli = Cli::parse();
     let mut content = utils::common::collect_env(TEST_ENV_FILE)?;
 
@@ -38,7 +38,7 @@ fn main() -> io::Result<()> {
             utils::common::unredact_env(&mut content, TEST_ENV_FILE)?;
         }
         Actions::Show { var } => {
-            utils::common::show_env(content, var, TEST_ENV_FILE);
+            utils::common::show_env(content, var, TEST_ENV_FILE)?;
         }
     }
 
