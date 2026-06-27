@@ -18,10 +18,10 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Actions {
-    Seal,
-    Open,
-    Show { var: String },
-    Pick { var: String },
+    Redact,
+    Unredact,
+    Get { var: String },
+    Clip { var: String },
 }
 
 const TEST_ENV_FILE: &'static str = "./.env";
@@ -32,10 +32,10 @@ fn main() -> Result<(), error::index::EnvxError> {
     let mut ctx = Clipboard::new()?;
 
     match cli.command {
-        Actions::Seal => utils::common::redact_env(&mut content, TEST_ENV_FILE)?,
-        Actions::Open => utils::common::unredact_env(&mut content, TEST_ENV_FILE)?,
-        Actions::Show { var } => utils::common::show_env(content, var, TEST_ENV_FILE)?,
-        Actions::Pick { var } => utils::common::pick_env(content, var, TEST_ENV_FILE, &mut ctx)?,
+        Actions::Redact => utils::common::redact_env(&mut content, TEST_ENV_FILE)?,
+        Actions::Unredact => utils::common::unredact_env(&mut content, TEST_ENV_FILE)?,
+        Actions::Get { var } => utils::common::get_env(content, var, TEST_ENV_FILE)?,
+        Actions::Clip { var } => utils::common::clip_env(content, var, TEST_ENV_FILE, &mut ctx)?,
     }
 
     Ok(())

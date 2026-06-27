@@ -89,7 +89,7 @@ pub fn unredact_env<'a>(
     Ok(())
 }
 
-pub fn show_env(
+pub fn get_env(
     content: HashMap<String, String>,
     var: String,
     path: &str,
@@ -116,7 +116,7 @@ pub fn show_env(
     }
 }
 
-pub fn pick_env(
+pub fn clip_env(
     content: HashMap<String, String>,
     var: String,
     path: &str,
@@ -125,7 +125,6 @@ pub fn pick_env(
     match content.get(&var) {
         Some(val) => {
             if !helpers::index::is_file_redacted(path) {
-                println!("{var}={val}");
                 match clipboard.set_text(val.to_string()) {
                     Err(err) => return Err(error::index::EnvxError::from(err)),
                     Ok(()) => {
