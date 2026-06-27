@@ -2,12 +2,17 @@ use super::super::adapters;
 use super::super::error;
 use super::super::helpers;
 
+use arboard::Clipboard;
+use std::thread;
+use std::time::Duration;
 use std::{
     collections::HashMap,
     fs::File,
     io::{BufRead, BufReader, Write},
     path::Path,
 };
+
+const THREAD_SLEEP_TIME_IN_MILISECOND: u64 = 100;
 
 pub fn collect_env(path: &str) -> Result<HashMap<String, String>, error::index::EnvxError> {
     let mut env_map: HashMap<String, String> = HashMap::new();
@@ -101,6 +106,47 @@ pub fn show_env(
                 Ok(plain_text) => {
                     println!("{var}={plain_text}");
                     Ok(())
+                }
+            }
+        }
+        None => {
+            println!("Error: env var {var} not found");
+            std::process::exit(1)
+        }
+    }
+}
+
+pub fn pick_env(
+    content: HashMap<String, String>,
+    var: String,
+    path: &str,
+    clipboard: &mut Clipboard,
+) -> Result<(), error::index::EnvxError> {
+    match content.get(&var) {
+        Some(val) => {
+            if !helpers::index::is_file_redacted(path) {
+                println!("{var}={val}");
+                match clipboard.set_text(val.to_string()) {
+                    Err(err) => return Err(error::index::EnvxError::from(err)),
+                    Ok(()) => {
+                        println!("Copied {var} to clipboard!!");
+                        thread::sleep(Duration::from_millis(THREAD_SLEEP_TIME_IN_MILISECOND));
+                        return Ok(());
+                    }
+                };
+            }
+
+            match adapters::crypto::decrypt(val.to_string()) {
+                Err(_) => return Err(error::index::EnvxError::EnvVarNotFoundError(var)),
+                Ok(plain_text) => {
+                    match clipboard.set_text(plain_text.to_string()) {
+                        Err(err) => return Err(error::index::EnvxError::from(err)),
+                        Ok(()) => {
+                            println!("Copied {var} to clipboard!!");
+                            thread::sleep(Duration::from_millis(THREAD_SLEEP_TIME_IN_MILISECOND));
+                            return Ok(());
+                        }
+                    };
                 }
             }
         }
